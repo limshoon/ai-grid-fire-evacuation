@@ -1,0 +1,28 @@
+{
+  "drawing": "classrooms.png",
+  "canvas_width": 3200,
+  "canvas_height": 2000,
+  "coordinate_space": "presentation_pixel",
+  "exits": [
+    {
+      "id": "STAIR_EXIT_01",
+      "label": "WEST EXIT STAIR",
+      "exit_type": "stair",
+      "point": [
+        490,
+        980
+      ],
+      "is_default": true
+    },
+    {
+      "id": "STAIR_EXIT_02",
+      "label": "EAST EXIT STAIR",
+      "exit_type": "stair",
+      "point": [
+        2710,
+        980
+      ],
+      "is_default": true
+    }
+  ]
+}

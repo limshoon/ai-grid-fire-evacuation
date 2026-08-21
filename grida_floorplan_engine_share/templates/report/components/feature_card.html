@@ -1,0 +1,165 @@
+<article class="report-feature-card" id="card-{{ feature.id }}">
+  <div class="capture-badge">REPORT CAPTURE VIEW</div>
+
+  <header class="feature-card-header">
+    <div>
+      <p class="feature-id">{{ feature.id }}</p>
+      <h2>{{ feature.title }}</h2>
+      <p>{{ feature.description }}</p>
+    </div>
+    <a class="feature-open-link" href="{{ url_for('report.card', feature_id=feature.id) }}">Open Single View</a>
+  </header>
+
+  <section class="feature-card-body">
+    <div class="feature-spec">
+      <div>
+        <span>Input Data</span>
+        <strong>{{ feature.input }}</strong>
+      </div>
+      <div>
+        <span>Processing Flow</span>
+        <strong>{{ feature.process }}</strong>
+      </div>
+      <div>
+        <span>Output Result</span>
+        <strong>{{ feature.output }}</strong>
+      </div>
+
+      {% if feature.summary %}
+        <div class="metric-list">
+          {% for key in feature.summary %}
+            {% set route_value = summary.route.get(key) if summary.route else none %}
+            {% set graph_value = summary.graph.get(key) if summary.graph else none %}
+            {% set value = route_value if route_value is not none else graph_value %}
+            <div>
+              <span>{{ key.replace('_', ' ') }}</span>
+              <strong>
+                {% if value is not none %}
+                  {% if value is mapping or (value is sequence and value is not string) %}
+                    {{ value | tojson }}
+                  {% else %}
+                    {{ value }}
+                  {% endif %}
+                {% else %}
+                  Not generated yet
+                {% endif %}
+              </strong>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="feature-visual-grid feature-visual-count-{{ feature.media|length }}">
+      {% for slot in feature.media %}
+        {% set asset = assets.get(slot.get('key')) if slot.get('key') else none %}
+        <figure class="report-media-box{% if slot.get('markers') %} has-markers{% endif %}">
+          <figcaption>{{ slot.label }}</figcaption>
+          {% if asset %}
+            <img src="{{ asset.url }}" alt="{{ slot.label }}">
+            {% if slot.get('markers') %}
+              <span class="marker marker-start">S</span>
+              <span class="marker marker-exit one">E1</span>
+              <span class="marker marker-exit two">E2</span>
+              <span class="marker marker-fire">F</span>
+            {% endif %}
+          {% elif slot.get('diagram') or slot.get('fallback_diagram') %}
+            {% set diagram = slot.get('diagram') or slot.get('fallback_diagram') %}
+            <div class="diagram-placeholder diagram-{{ diagram }}">
+              <small>Generated Preview Placeholder</small>
+              {% if diagram == "pipeline" %}
+                <div class="pipeline-flow">
+                  {% for item in slot.get('items', []) %}
+                    <span>{{ item }}</span>
+                  {% endfor %}
+                </div>
+              {% elif diagram == "editor" %}
+                <div class="editor-preview">
+                  <div class="editor-canvas"></div>
+                  <div class="editor-tools">
+                    {% for item in feature.toolbar %}
+                      <span>{{ item }}</span>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% elif diagram == "coordinate" %}
+                <div class="coordinate-flow">
+                  <span>Pixel Point</span>
+                  <b>→</b>
+                  <span>Nearest Walkable Cell</span>
+                  <b>→</b>
+                  <span>Grid Coordinate</span>
+                </div>
+              {% elif diagram == "grid" %}
+                <div class="grid-preview"></div>
+              {% elif diagram == "fire" %}
+                <div class="fire-preview">F</div>
+              {% elif diagram == "risk" %}
+                <div class="risk-preview"></div>
+              {% elif diagram == "path" %}
+                <div class="path-preview"><span>S</span><i></i><span>E</span></div>
+              {% elif diagram == "comparison" %}
+                <div class="comparison-preview"><span>Shortest</span><span>Safest</span></div>
+              {% elif diagram == "guidance" %}
+                <div class="guidance-preview">
+                  <span>UP</span><span>RIGHT</span><span>DOWN_RIGHT</span><span>EXIT</span>
+                </div>
+              {% elif diagram == "event" %}
+                <div class="event-preview">New Fire / Blocked Corridor</div>
+              {% elif diagram == "reroute" %}
+                <div class="reroute-preview"><span>Initial</span><b>→</b><span>Updated</span></div>
+              {% endif %}
+            </div>
+          {% else %}
+            <div class="report-placeholder">Run analysis to generate this result</div>
+          {% endif %}
+        </figure>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if feature.scale %}
+    <div class="risk-scale">
+      <span>0 Safe</span>
+      <i></i>
+      <span>50 Caution</span>
+      <i class="danger"></i>
+      <span>100 Danger</span>
+    </div>
+  {% endif %}
+
+  {% if feature.comparison %}
+    <div class="comparison-table">
+      <div><span>Metric</span><span>Shortest Path</span><span>Safest Path</span></div>
+      {% set comparison = summary.route.comparison if summary.route else {} %}
+      {% set shortest = comparison.shortest if comparison else none %}
+      {% set safest = comparison.safest if comparison else none %}
+      {% for key in ["total_distance", "total_cost", "average_risk", "max_risk", "selected_exit"] %}
+        <div>
+          <span>{{ key.replace('_', ' ') }}</span>
+          <span>{{ shortest.get(key, "Not generated yet") if shortest else "Not generated yet" }}</span>
+          <span>{{ safest.get(key, "Not generated yet") if safest else "Not generated yet" }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if feature.timeline %}
+    <div class="timeline-row">
+      {% for item in feature.timeline %}
+        <span>{{ item }}</span>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if feature.json_preview %}
+    <div class="json-preview-wrap">
+      <span>{{ feature.json_preview }}.json preview</span>
+      <pre>{{ json_previews.get(feature.json_preview) }}</pre>
+    </div>
+  {% endif %}
+
+  {% if feature.footer %}
+    <footer class="feature-footer">{{ feature.footer }}</footer>
+  {% endif %}
+</article>

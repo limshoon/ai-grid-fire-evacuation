@@ -1,0 +1,48 @@
+{
+  "drawing": "community_center.png",
+  "canvas_width": 3200,
+  "canvas_height": 2000,
+  "coordinate_space": "presentation_pixel",
+  "exits": [
+    {
+      "id": "EXTERIOR_EXIT_01",
+      "label": "외부 출입구 1",
+      "exit_type": "exterior",
+      "point": [
+        280,
+        1020
+      ],
+      "is_default": true
+    },
+    {
+      "id": "EXTERIOR_EXIT_02",
+      "label": "외부 출입구 2",
+      "exit_type": "exterior",
+      "point": [
+        2920,
+        1020
+      ],
+      "is_default": true
+    },
+    {
+      "id": "EXTERIOR_EXIT_03",
+      "label": "외부 출입구 3",
+      "exit_type": "exterior",
+      "point": [
+        1600,
+        240
+      ],
+      "is_default": true
+    },
+    {
+      "id": "EXTERIOR_EXIT_04",
+      "label": "외부 출입구 4",
+      "exit_type": "exterior",
+      "point": [
+        1600,
+        1760
+      ],
+      "is_default": true
+    }
+  ]
+}

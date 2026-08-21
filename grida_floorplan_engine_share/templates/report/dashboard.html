@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GRIDA Report Showcase Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+  </head>
+  <body class="report-page">
+    <main class="report-shell">
+      <nav class="report-nav">
+        <a href="{{ url_for('index') }}">Simulator</a>
+        <a href="{{ url_for('report.cards') }}">Capture Cards</a>
+        <a href="{{ url_for('report.api_assets') }}">Assets API</a>
+        <a href="{{ url_for('report.api_summary') }}">Summary API</a>
+      </nav>
+
+      <section class="report-hero">
+        <p class="report-eyebrow">REPORT SHOWCASE MODE</p>
+        <h1>GRIDA Report Showcase Dashboard</h1>
+        <p>Adaptive Grid-based IoT Fire Evacuation Route Optimization System</p>
+      </section>
+
+      <section class="kpi-grid">
+        {% for kpi in kpis %}
+          <article>
+            <span>{{ loop.index }}</span>
+            <strong>{{ kpi }}</strong>
+          </article>
+        {% endfor %}
+      </section>
+
+      <section class="pipeline-dashboard">
+        <h2>System Pipeline</h2>
+        <div class="pipeline-flow dashboard-flow">
+          <span>Floorplan Input</span>
+          <span>OpenCV Analysis</span>
+          <span>Grid Map</span>
+          <span>Risk Map</span>
+          <span>Risk-weighted Pathfinding</span>
+          <span>Guidance JSON</span>
+          <span>LCD/LED Output</span>
+        </div>
+      </section>
+
+      <section class="dashboard-summary">
+        <article>
+          <h2>Latest Route Summary</h2>
+          {% if summary.route %}
+            <dl>
+              <div><dt>Selected Exit</dt><dd>{{ summary.route.selected_exit | tojson }}</dd></div>
+              <div><dt>Total Distance</dt><dd>{{ summary.route.total_distance }}</dd></div>
+              <div><dt>Total Cost</dt><dd>{{ summary.route.total_cost }}</dd></div>
+              <div><dt>Average Risk</dt><dd>{{ summary.route.average_risk }}</dd></div>
+              <div><dt>Max Risk</dt><dd>{{ summary.route.max_risk }}</dd></div>
+              <div><dt>Safety Grade</dt><dd>{{ summary.route.safety_grade }}</dd></div>
+            </dl>
+          {% else %}
+            <div class="report-placeholder">Run analysis to generate this result</div>
+          {% endif %}
+        </article>
+        <article>
+          <h2>Generated Assets</h2>
+          <dl>
+            {% for key, asset in assets.items() %}
+              <div>
+                <dt>{{ key }}</dt>
+                <dd>{{ asset.name if asset else "Not generated yet" }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        </article>
+      </section>
+
+      <section class="mini-card-grid">
+        {% for feature in features %}
+          <a href="{{ url_for('report.card', feature_id=feature.id) }}">
+            <span>REPORT CAPTURE VIEW</span>
+            <strong>{{ feature.title }}</strong>
+            <small>{{ feature.description }}</small>
+          </a>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

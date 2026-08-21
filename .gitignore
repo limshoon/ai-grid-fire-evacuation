@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.venv-arm64/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Build and generated artifacts
+backup/
+build/
+dist/
+release/
+output/
+web_output/
+uploads/
+*.zip
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

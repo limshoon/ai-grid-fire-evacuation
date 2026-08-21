@@ -1,0 +1,140 @@
+{
+  "profile_id": "KR_RESEARCH_REVIEW",
+  "jurisdiction": "KR",
+  "verified_date": "2026-07-27",
+  "disclaimer": "연구 검토용 규칙 스냅샷이며 건축 인허가 또는 시공 적합성을 보증하지 않음",
+  "official_sources": [
+    {
+      "title": "건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙 제15조",
+      "url": "https://www.law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1001005859",
+      "effective_version_checked": "시행 2025-10-31"
+    },
+    {
+      "title": "건축물의 피난ㆍ방화구조 등의 기준에 관한 규칙 제15조의2",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "effective_version_checked": "시행 2025-10-31"
+    },
+    {
+      "title": "건축법 시행령 제34조",
+      "url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028917245",
+      "effective_version_checked": "시행 2026-02-27"
+    }
+  ],
+  "rules": [
+    {
+      "rule_name": "corridor_width_school_double_loaded",
+      "value_mm": 2400,
+      "source_article": "건축물방화구조규칙 제15조의2",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "applicability": {
+        "building_use": ["학교"],
+        "double_loaded": true
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "corridor_width_school_single_loaded",
+      "value_mm": 1800,
+      "source_article": "건축물방화구조규칙 제15조의2",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "applicability": {
+        "building_use": ["학교"],
+        "double_loaded": false
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "corridor_width_residential_double_loaded",
+      "value_mm": 1800,
+      "source_article": "건축물방화구조규칙 제15조의2",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "verification_note": "기숙사는 공동주택과 다른 용도 분류이므로 1,800mm는 보수적 연구 기준이며 관할 검토 필요",
+      "applicability": {
+        "building_use": ["기숙사형 주거시설"],
+        "double_loaded": true
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "corridor_width_general_double_loaded",
+      "value_mm": 1500,
+      "source_article": "건축물방화구조규칙 제15조의2",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "applicability": {
+        "living_area_m2_at_least": 200,
+        "double_loaded": true
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "corridor_width_medical_double_loaded",
+      "value_mm": 1800,
+      "source_article": "건축물방화구조규칙 제15조의2",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "applicability": {
+        "building_use": ["의료시설"],
+        "double_loaded": true
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "corridor_width_assembly_area_based",
+      "value_mm": [
+        1500,
+        1800,
+        2400
+      ],
+      "source_article": "건축물방화구조규칙 제15조의2",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?lspttninfSeq=195565",
+      "applicability": {
+        "building_use": ["문화·집회시설"],
+        "area_thresholds_m2": [500, 1000]
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "direct_stair_travel_distance_conservative",
+      "value_mm": 30000,
+      "source_article": "건축법 시행령 제34조제1항 본문",
+      "source_url": "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1028917245",
+      "applicability": {
+        "exceptions_require_explicit_inputs": true
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "two_stair_separation_without_sprinkler",
+      "value_ratio": 0.5,
+      "source_article": "국내 법규 자동판정 근거 미확정; 비교 연구 가정",
+      "verification_status": "RESEARCH_ASSUMPTION_NOT_KR_LEGAL_PASS",
+      "applicability": {
+        "sprinkler_installed": false
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "two_stair_separation_with_sprinkler",
+      "value_ratio": 0.3333333333,
+      "source_article": "국내 법규 자동판정 근거 미확정; 비교 연구 가정",
+      "verification_status": "RESEARCH_ASSUMPTION_NOT_KR_LEGAL_PASS",
+      "applicability": {
+        "sprinkler_installed": true
+      },
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "stair_landing_vertical_interval",
+      "value_mm": 3000,
+      "source_article": "건축물방화구조규칙 제15조제1항제1호",
+      "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1001005859",
+      "requires_professional_review": true
+    },
+    {
+      "rule_name": "stair_headroom",
+      "value_mm": 2100,
+      "source_article": "건축물방화구조규칙 제15조제1항제4호",
+      "source_url": "https://www.law.go.kr/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1001005859",
+      "requires_professional_review": true
+    }
+  ]
+}

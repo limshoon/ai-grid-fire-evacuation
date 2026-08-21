@@ -1,0 +1,38 @@
+{
+  "drawing": "library.png",
+  "canvas_width": 3200,
+  "canvas_height": 2000,
+  "coordinate_space": "presentation_pixel",
+  "exits": [
+    {
+      "id": "EXTERIOR_EXIT_01",
+      "label": "외부 출입구 1",
+      "exit_type": "exterior",
+      "point": [
+        1100,
+        1680
+      ],
+      "is_default": true
+    },
+    {
+      "id": "EXTERIOR_EXIT_02",
+      "label": "외부 출입구 2",
+      "exit_type": "exterior",
+      "point": [
+        2100,
+        1680
+      ],
+      "is_default": true
+    },
+    {
+      "id": "STAIR_EXIT_01",
+      "label": "CORE STAIR",
+      "exit_type": "stair",
+      "point": [
+        1600,
+        460
+      ],
+      "is_default": true
+    }
+  ]
+}

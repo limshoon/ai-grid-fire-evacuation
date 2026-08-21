@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GRIDA</title>
+    <script>
+      if (window.location.protocol === "file:") {
+        window.location.replace("http://127.0.0.1:5001/");
+      }
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "{{ url_for('static', filename='vendor/three/three.module.js') }}"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="upload-panel{% if result %} has-result{% endif %}">
+        <div class="hero-copy">
+          <p class="eyebrow">GRIDA</p>
+          <h1>GRIDA</h1>
+          <h1>도면 대피 경로 분석</h1>
+          <p class="summary">
+            평면도 이미지를 인식한 뒤, 출발점·출입구·화재지점을 직접 선택해 위험도 기반 A* 대피 경로를 계산합니다.
+          </p>
+        </div>
+
+        <form class="upload-form" action="/analyze" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="sample_image" value="" data-sample-image>
+          <label class="file-drop">
+            <input type="file" name="image" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+            <span>이미지 선택</span>
+          </label>
+
+          <div class="sample-actions">
+            <div class="sample-actions-header">
+              <strong>예시 도면</strong>
+              <span>원하는 구조를 선택한 뒤 분석을 실행하세요.</span>
+            </div>
+            <div class="sample-gallery">
+              {% for sample in sample_floorplans %}
+                <button
+                  type="button"
+                  class="sample-floorplan-button"
+                  data-sample-floorplan="{{ sample.name }}"
+                  data-sample-url="{{ url_for('sample_floorplan', sample_name=sample.name) }}"
+                >
+                  <img
+                    src="{{ url_for('sample_floorplan', sample_name=sample.name) }}"
+                    alt="{{ sample.label }} 예시 도면"
+                    loading="lazy"
+                  >
+                  <span>{{ sample.label }}</span>
+                </button>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="controls">
+            <label>
+              <span>처리 크기</span>
+              <input type="number" name="max_size" value="2000" min="300" max="3000" step="100">
+            </label>
+
+            <label>
+              <span>AI 모델</span>
+              <input
+                type="text"
+                name="ai_model"
+                value="gpt-5.5"
+                {% if offline_bundle %}disabled{% endif %}
+              >
+            </label>
+
+            <label>
+              <span>최소 벽 길이</span>
+              <input type="number" name="min_wall_length" value="" min="0" max="500" step="5" placeholder="자동">
+            </label>
+
+            <label>
+              <span>최소 벽 두께</span>
+              <input type="number" name="min_wall_thickness" value="1.8" min="0" max="20" step="0.1">
+            </label>
+
+            <label>
+              <span>Grid 셀 크기</span>
+              <input type="number" name="grid_cell_size" value="24" min="6" max="120" step="2">
+            </label>
+
+            <label>
+              <span>Mesh 최소 노드</span>
+              <input type="number" name="grid_min_component_cells" value="10" min="1" max="500" step="1">
+            </label>
+
+            <label>
+              <span>Mesh 여유 픽셀</span>
+              <input type="number" name="grid_clearance_px" value="2" min="0" max="20" step="1">
+            </label>
+
+            <label>
+              <span>구분선 연결 픽셀</span>
+              <input type="number" name="grid_separator_bridge_px" value="8" min="0" max="40" step="1">
+            </label>
+
+            <label class="checkbox-row">
+              <input
+                type="checkbox"
+                name="use_ai_semantics"
+                {% if offline_bundle %}disabled{% endif %}
+              >
+              <span>
+                AI 평면도 인식
+                {% if offline_bundle %}(오프라인 패키지에서는 비활성화){% endif %}
+              </span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="use_station_grid">
+              <span>보행 Mesh/Grid</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="keep_outside" checked>
+              <span>벽 제외 영역 이동 가능</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="disable_structure_filter">
+              <span>구조 필터 끄기</span>
+            </label>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="remove_door_symbols" checked>
+              <span>문 표시 제거</span>
+            </label>
+          </div>
+
+          <button type="submit">분석 실행</button>
+        </form>
+
+        {% if error %}
+          <p class="error">{{ error }}</p>
+        {% endif %}
+      </section>
+
+      {% if result %}
+        <section class="result-panel">
+          <div class="result-header">
+            <div>
+              <p class="eyebrow">ANALYSIS RESULT</p>
+              <h2>{{ result.input_name }}</h2>
+            </div>
+            <div class="result-actions">
+              {% if result.semantic_json_url %}
+                <a class="download-link secondary" href="{{ result.semantic_json_url }}" target="_blank" rel="noreferrer">semantic_result.json</a>
+              {% endif %}
+              {% if result.station_grid %}
+                <a class="download-link secondary" href="{{ result.station_grid.json_url }}" target="_blank" rel="noreferrer">station_grid.json</a>
+              {% endif %}
+              <a class="download-link secondary" href="{{ result.wall_confidence_json_url }}" target="_blank" rel="noreferrer" data-wall-confidence-link>wall_confidence.json</a>
+              <a class="download-link" href="{{ result.graph_json_url }}" target="_blank" rel="noreferrer" data-graph-link>graph.json</a>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div>
+              <strong data-metric="node_count">{{ result.node_count }}</strong>
+              <span>Pixel Nodes</span>
+            </div>
+            <div>
+              <strong data-metric="edge_count">{{ result.edge_count }}</strong>
+              <span>Pixel Edges</span>
+            </div>
+            <div>
+              <strong data-metric="key_node_count">{{ result.key_node_count }}</strong>
+              <span>Key Nodes</span>
+            </div>
+          </div>
+
+          <section
+            class="route-planner"
+            data-route-planner
+            data-job-id="{{ result.job_id }}"
+            data-overlay-url="{{ result.images.overlay }}"
+            data-route-url="{{ url_for('run_pathfinding') }}"
+            data-default-exits="{{ result.default_exits | tojson | forceescape }}"
+            data-saved-route-url="{{ result.saved_route_url or '' }}"
+            data-saved-guidance-url="{{ result.saved_guidance_url or '' }}"
+          >
+            <div class="route-planner-header">
+              <div>
+                <p class="eyebrow">DEADCAT ROUTE PLANNER</p>
+                <h3>위험도 기반 대피 경로</h3>
+              </div>
+              <p class="editor-status" data-route-status>START POINT를 선택하세요</p>
+            </div>
+
+            <div class="editor-toolbar route-toolbar">
+              <div class="segmented route-tools" role="group" aria-label="경로 선택 모드">
+                <button type="button" class="is-active" data-route-tool="start">Select Start</button>
+                <button type="button" data-route-tool="exit">Select Exit</button>
+                <button type="button" data-route-tool="fire">Select Fire</button>
+                <button type="button" data-route-tool="blocked">Block</button>
+                <button type="button" data-route-tool="sensor">Sensor</button>
+                <button type="button" data-route-tool="clear">Clear Point</button>
+              </div>
+
+              <label>
+                <span>Grid Size</span>
+                <input type="number" min="4" max="48" step="1" value="8" data-route-cell-size>
+              </label>
+
+              <label>
+                <span>Sensor Risk</span>
+                <input type="number" min="0" max="100" step="5" value="75" data-route-sensor-risk>
+              </label>
+
+              <label>
+                <span>Block Radius</span>
+                <input type="number" min="0" max="6" step="1" value="1" data-route-block-radius>
+              </label>
+
+              <label>
+                <span>Fire Safe Radius (m)</span>
+                <input type="number" min="2" max="12" step="0.5" value="4" data-route-fire-radius>
+              </label>
+
+              <button type="button" data-route-run>Run Pathfinding</button>
+              <button type="button" class="secondary-action" data-route-reroute>Dynamic Re-route</button>
+              <button type="button" class="secondary-action" data-route-reset>Reset</button>
+            </div>
+
+            <div class="route-stage">
+              <canvas data-route-canvas aria-label="대피 경로 지점 선택 캔버스"></canvas>
+            </div>
+
+            <div class="route-result" data-route-result>
+              <div class="result-actions route-downloads">
+                <a class="download-link" href="#" target="_blank" rel="noreferrer" data-route-json>route_result.json</a>
+                <a class="download-link secondary" href="#" target="_blank" rel="noreferrer" data-guidance-json>guidance.json</a>
+              </div>
+              <pre data-route-summary></pre>
+              <section
+                class="evacuation-viewer"
+                data-evacuation-viewer
+                data-job-id="{{ result.job_id }}"
+                data-initial-sample="{{ result.sample_id or ('upload_' ~ result.job_id) }}"
+                data-linked-model="true"
+                data-job-model-url="{{ url_for('evacuation_job_model', job_id=result.job_id) if not result.sample_id else '' }}"
+                data-model-label="{{ result.input_name }}"
+                data-model-thumbnail="{{ result.images.overlay }}"
+              >
+                <header class="evacuation-viewer-header">
+                  <div>
+                    <p class="eyebrow">PROCEDURAL EVACUATION DIGITAL TWIN</p>
+                    <h3 data-viewer-title>3D Evacuation</h3>
+                    <p class="evacuation-build-meta" data-build-meta>MODEL DATA LOADING</p>
+                  </div>
+                  <span class="evacuation-state" data-viewer-status data-status="model_loading">
+                    모델 생성 중
+                  </span>
+                </header>
+
+                <div class="evacuation-plan-navigation">
+                  <button type="button" class="viewer-icon-button" data-viewer-previous-plan aria-label="이전 도면">‹</button>
+                  <div class="evacuation-plan-selector" data-evacuation-selector aria-label="예시 도면 선택"></div>
+                  <button type="button" class="viewer-icon-button" data-viewer-next-plan aria-label="다음 도면">›</button>
+                </div>
+
+                <div class="evacuation-tabs" role="tablist" aria-label="결과 화면 선택">
+                  <button type="button" data-view-tab="final_route" role="tab">Final Route</button>
+                  <button type="button" data-view-tab="route_comparison" role="tab">Route Comparison</button>
+                  <button type="button" data-view-tab="risk_map" role="tab">Risk Map</button>
+                  <button type="button" data-view-tab="evacuation_3d" role="tab">3D Evacuation</button>
+                  <button type="button" data-view-tab="model_overview" role="tab">Model Overview</button>
+                </div>
+
+                <div class="evacuation-stage">
+                  <div class="evacuation-view-panel" data-view-panel="final_route">
+                    <img src="" alt="대형 Final Route" data-route-image="final_route">
+                  </div>
+                  <div class="evacuation-view-panel" data-view-panel="route_comparison" hidden>
+                    <img src="" alt="대형 Route Comparison" data-route-image="route_comparison">
+                  </div>
+                  <div class="evacuation-view-panel" data-view-panel="risk_map" hidden>
+                    <img src="" alt="대형 Risk Map" data-route-image="risk_map">
+                  </div>
+                  <div class="evacuation-view-panel evacuation-webgl-panel" data-view-panel="webgl" hidden>
+                    <div class="evacuation-three-host" data-three-host></div>
+                  </div>
+
+                  <aside class="evacuation-route-info" aria-label="선택 경로 정보">
+                    <div><span>SAFE EXIT</span><strong data-route-info="exit">—</strong></div>
+                    <div><span>DISTANCE</span><strong data-route-info="distance">—</strong></div>
+                    <div><span>EST. TIME</span><strong data-route-info="eta">—</strong></div>
+                    <div><span>AVG / MAX RISK</span><strong><b data-route-info="averageRisk">0.00</b> / <b data-route-info="maximumRisk">0.00</b></strong></div>
+                  </aside>
+
+                  <div class="evacuation-legend" aria-label="3D 범례">
+                    <span><i class="legend-dot legend-start"></i>Current location</span>
+                    <span><i class="legend-line legend-route"></i>Safe route</span>
+                    <span><i class="legend-dot legend-hazard"></i>Hazard</span>
+                  </div>
+                </div>
+
+                <div class="evacuation-playback-controls" aria-label="재생 컨트롤">
+                  <button type="button" data-viewer-previous-view>이전</button>
+                  <button type="button" data-viewer-play class="is-active">재생</button>
+                  <button type="button" data-viewer-pause>일시정지</button>
+                  <button type="button" data-viewer-replay>다시보기</button>
+                  <button type="button" data-viewer-next-view>다음</button>
+                  <button type="button" data-viewer-toggle-dimension>2D / 3D</button>
+                  <button type="button" data-viewer-fit>전체 맞춤</button>
+                  <button type="button" data-viewer-fullscreen>전체 화면</button>
+                  <label>
+                    <span>속도</span>
+                    <select data-viewer-speed>
+                      <option value="0.5">0.5×</option>
+                      <option value="1" selected>1×</option>
+                      <option value="1.5">1.5×</option>
+                      <option value="2">2×</option>
+                    </select>
+                  </label>
+                </div>
+
+                <input
+                  class="evacuation-timeline"
+                  type="range"
+                  min="0"
+                  max="1000"
+                  value="0"
+                  step="1"
+                  aria-label="경로 애니메이션 진행률"
+                  data-viewer-timeline
+                >
+
+                <div class="evacuation-view-options">
+                  <label><input type="checkbox" data-viewer-follow> 카메라 자동 추적</label>
+                  <label><input type="checkbox" data-viewer-hazards checked> 위험지역</label>
+                  <label><input type="checkbox" data-viewer-labels checked> 방 이름</label>
+                  <label><input type="checkbox" data-viewer-candidates> 최단거리 후보</label>
+                  <label>
+                    벽 투명도
+                    <input type="range" min="15" max="100" value="90" data-viewer-wall-opacity>
+                  </label>
+                  <button type="button" data-viewer-snapshot>PNG 1920×1080</button>
+                  <button type="button" data-viewer-record>SAVE WEBM</button>
+                </div>
+
+                <footer class="evacuation-validation-footer">
+                  <span data-validation-meta>VALIDATION PENDING</span>
+                  <span>THREE.JS r184 · LIVE MODEL · NOT FOR CONSTRUCTION</span>
+                </footer>
+              </section>
+            </div>
+          </section>
+
+          <section
+            class="pixel-editor"
+            data-pixel-editor
+            data-job-id="{{ result.job_id }}"
+            data-wall-mask-url="{{ result.images.wall_mask }}"
+            data-edit-url="{{ url_for('edit_wall_mask') }}"
+          >
+            <div class="pixel-editor-header">
+              <div>
+                <p class="eyebrow">PIXEL WALL EDITOR</p>
+                <h3>벽면 픽셀 수정</h3>
+              </div>
+              <p class="editor-status" data-editor-status>READY</p>
+            </div>
+
+            <div class="editor-toolbar">
+              <div class="segmented" role="group" aria-label="벽 편집 모드">
+                <button type="button" class="is-active" data-tool="draw">벽 추가</button>
+                <button type="button" data-tool="erase">벽 삭제</button>
+              </div>
+
+              <label>
+                <span>셀</span>
+                <input type="number" min="2" max="48" step="1" value="8" data-cell-size>
+              </label>
+
+              <label>
+                <span>브러시</span>
+                <input type="number" min="1" max="12" step="1" value="1" data-brush-size>
+              </label>
+
+              <label>
+                <span>줌</span>
+                <input type="range" min="50" max="250" step="10" value="100" data-zoom>
+              </label>
+
+              <label class="checkbox-row editor-checkbox">
+                <input type="checkbox" data-grid-toggle checked>
+                <span>격자</span>
+              </label>
+
+              <button type="button" class="secondary-action" data-editor-reset>리셋</button>
+              <button type="button" data-editor-save>저장</button>
+            </div>
+
+            <div class="editor-stage">
+              <canvas data-editor-canvas aria-label="벽면 픽셀 편집 캔버스"></canvas>
+            </div>
+          </section>
+
+          <div class="image-grid">
+            {% if result.images.get("semantic_overlay") %}
+              <article>
+                <h3>AI Semantic Overlay</h3>
+                <img src="{{ result.images.semantic_overlay }}" alt="AI semantic overlay">
+              </article>
+            {% endif %}
+            <article>
+              <h3>Wall Confidence Overlay</h3>
+              <img src="{{ result.images.wall_confidence_overlay }}" alt="Wall confidence overlay" data-result-image="wall_confidence_overlay">
+            </article>
+            <article>
+              <h3>Presentation Floorplan</h3>
+              <img src="{{ result.images.overlay }}" alt="Presentation floorplan" data-result-image="overlay">
+            </article>
+            <article>
+              <h3>Wall Mask</h3>
+              <img src="{{ result.images.wall_mask }}" alt="Wall mask" data-result-image="wall_mask">
+            </article>
+            <article>
+              <h3>Walkable Mask</h3>
+              <img src="{{ result.images.walkable_mask }}" alt="Walkable mask" data-result-image="walkable_mask">
+            </article>
+            <article>
+              <h3>Skeleton</h3>
+              <img src="{{ result.images.skeleton }}" alt="Skeleton" data-result-image="skeleton">
+            </article>
+          </div>
+
+          {% if result.station_grid %}
+            <div class="station-grid-panel">
+              <div class="station-grid-header">
+                <div>
+                  <p class="eyebrow">WALKABLE MESH</p>
+                  <h3>{{ result.station_grid.grid.cols }} x {{ result.station_grid.grid.rows }} cells</h3>
+                </div>
+                <div class="station-grid-summary">
+                  <span>{{ result.station_grid.mesh.node_count }} nodes</span>
+                  <span>{{ result.station_grid.graph.edge_count }} edges</span>
+                  <span>{{ result.station_grid.mesh.element_count }} elements</span>
+                </div>
+              </div>
+
+              <div class="image-grid">
+                <article>
+                  <h3>Walkable Mesh Overlay</h3>
+                  <img src="{{ result.station_grid.images.overlay }}" alt="Station grid overlay">
+                </article>
+                <article>
+                  <h3>Walkable Mesh Map</h3>
+                  <img src="{{ result.station_grid.images.map }}" alt="Station grid map">
+                </article>
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="node-table-wrap">
+            <h3>노드 정보</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Type</th>
+                  <th>X</th>
+                  <th>Y</th>
+                </tr>
+              </thead>
+              <tbody data-node-table>
+                {% for node in result.nodes %}
+                  <tr>
+                    <td>{{ node.id }}</td>
+                    <td>{{ node.type }}</td>
+                    <td>{{ node.x }}</td>
+                    <td>{{ node.y }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+    </main>
+    <script src="{{ url_for('static', filename='upload-preview.js') }}"></script>
+    <script src="{{ url_for('static', filename='pixel-editor.js') }}"></script>
+    <script src="{{ url_for('static', filename='route-planner.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='evacuation/EvacuationViewer.js') }}"></script>
+  </body>
+</html>
