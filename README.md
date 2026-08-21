@@ -1,79 +1,67 @@
-# GRIDA / AI Grid Fire Evacuation System
+# ASK 2026 / GRIDA
 
-This repository is the portfolio hub for **GRIDA**, an AI-assisted adaptive-grid fire-evacuation research project. The project converts a building floor plan into a computable spatial model, combines current and predicted hazards, and searches for a safer evacuation route instead of assuming that the geometrically shortest path is always usable.
+This branch preserves the ASK 2026 paper stage of **GRIDA**, an AI-based adaptive-grid IoT fire-evacuation route-optimization system.
 
-One system concept was developed through multiple research and competition tracks. The `main` branch keeps the shared technical narrative, while each event branch preserves the scope, implementation, and artifacts prepared at that stage.
+> Research prototype only. The paper does not establish certification for real emergency use, building approval, or fire-safety performance.
 
-> Safety notice: GRIDA is a research prototype. It is not a certified fire-safety product, construction document, or substitute for official emergency guidance and professional review.
+## Artifact
 
-## Branch map
+- [Final ASK paper](artifacts/ask-2026-grida-paper.pdf)
 
-| Branch | Program / competition | Portfolio focus | Included evidence |
-| --- | --- | --- | --- |
-| [`competition/ask-2026`](https://github.com/limshoon/ai-grid-fire-evacuation/tree/competition/ask-2026) | ASK 2026, Korea Information Processing Society | IoT sensor fusion, short-horizon risk prediction, fail-safe control, and risk-weighted A* | Final paper PDF |
-| [`program/hanium-2026`](https://github.com/limshoon/ai-grid-fire-evacuation/tree/program/hanium-2026) | Hanium ICT Mentoring / Dream Up 2026 | Floor-plan digitization, semantic building model, routing engine, web UI, 3D guidance, and automated tests | Curated source code, sample inputs, documentation, and tests |
-| [`competition/kiyo-2026`](https://github.com/limshoon/ai-grid-fire-evacuation/tree/competition/kiyo-2026) | KIYO BBI 2026 | Invention and product framing for an adaptive floor-plan-based evacuation system | Detailed brief and one-page summary PDFs |
+## Paper focus
 
-## Problem
-
-Static exit signs and fixed evacuation diagrams cannot reflect every change caused by smoke, heat, toxic gas, blocked passages, or sensor and communication failures. GRIDA explores a pipeline that continuously represents those changes as spatial risk and recalculates a route with safety-weighted cost.
-
-## Shared architecture
+The paper frames the system as an end-to-end pipeline that digitizes a building floor plan, receives live IoT hazard data, predicts near-future risk, and recalculates an evacuation route with safety-weighted cost.
 
 ```mermaid
 flowchart LR
-    A[Building floor plan] --> B[Image processing and semantic model]
-    B --> C[Walkable grid and spatial graph]
-    D[IoT sensor and heartbeat data] --> E[Current risk map]
-    E --> F[Short-horizon risk prediction]
-    C --> G[Risk-weighted A* planner]
-    F --> G
-    G --> H[2D / 3D evacuation guidance]
-    H --> I[Re-plan when hazards change]
+    A[Floor plan] --> B[Grid spatial graph]
+    C[Temperature / smoke / CO / flame] --> D[Rule-based risk]
+    C --> E[Gradient Boosting risk prediction]
+    F[Sensor heartbeat] --> G[Fail-safe state]
+    B --> H[Risk-weighted A*]
+    D --> H
+    E --> H
+    G --> H
+    H --> I[Visual evacuation guidance]
 ```
 
-## Technical components
+## Proposed method
 
-- Floor-plan preprocessing and walkable-area extraction with OpenCV
-- Grid, graph, and semantic-building representations derived from the same spatial model
-- Temperature, smoke, CO, flame, and communication-state risk inputs in the ASK research design
-- Rule-based risk and predictive risk combined with fail-safe handling
-- A* routing extended with hazard cost and blocked-node handling
-- Flask-based analysis interface, report view, and browser-based 2D/3D guidance
-- Generated sample buildings and validation tests for geometry, routing, and presentation-layer alignment
+- Convert the floor plan into grid cells and a graph of walkable nodes.
+- Normalize temperature, smoke, CO, and flame inputs into a current-risk score.
+- Predict short-horizon hazard transition with a Gradient Boosting model.
+- Treat stale or disconnected sensor nodes as high risk through fail-safe logic.
+- Extend A* movement cost with risk weight so the planner can prefer a safer detour.
+- Recalculate the route as the hazard map changes.
 
-## Evolution by event
+## Prototype validation described in the paper
 
-- **ASK:** expressed the complete research architecture as an IoT and AI risk-prediction pipeline and documented prototype-level validation.
-- **Hanium:** expanded the implementation into a reusable floor-plan engine, semantic model, routing modules, web workflow, visualization layers, and test suite.
-- **KIYO:** reframed the same core idea as an adaptive evacuation invention that can be demonstrated with user-selected starts, exits, and fire locations.
+- Building space was converted into a route-searchable node graph.
+- High-temperature, smoke, CO, and flame conditions increased local risk.
+- The planner avoided high-risk and communication-failure nodes.
+- Predicted future-risk areas could be bypassed even when their current measured risk was low.
 
-## Verified implementation status
+These are prototype-level observations reported by the authors; broader quantitative validation with real incident data remains future work.
 
-The curated Hanium branch was checked in the following order:
+## Authors
 
-1. Generate the ten semantic sample-building output packages.
-2. Run the complete Python test suite.
-3. Confirm that all **40 tests pass**.
+임승훈, 유정기, 김한솔, 김준영, 정재영, 노수현, 정연호  
+Department of Mechanical Engineering, Ajou University
 
-Generated outputs are intentionally excluded from Git; they can be recreated from the documented command.
+## Relationship to other branches
 
-## Team and authorship
+- [`main`](https://github.com/limshoon/ai-grid-fire-evacuation): common project narrative and branch map
+- [`program/hanium-2026`](https://github.com/limshoon/ai-grid-fire-evacuation/tree/program/hanium-2026): curated implementation, web UI, sample models, and tests
+- [`competition/kiyo-2026`](https://github.com/limshoon/ai-grid-fire-evacuation/tree/competition/kiyo-2026): invention and product-description stage
 
-The ASK paper lists the following Ajou University student authors: 임승훈, 유정기, 김한솔, 김준영, 정재영, 노수현, 정연호. Competition artifacts are collaborative works, and roles or participant lists may differ by event.
+## Archive policy
 
-## Repository policy
+Only the final paper is included. Drafts, submission templates, calls for papers, role-assignment notes, and duplicate files are excluded.
 
-- `main` is the shared project narrative and branch index.
-- Event-specific claims and deliverables remain on the corresponding branch.
-- Application forms, recommendation letters, signatures, identification documents, receipts, and duplicate drafts are excluded.
-- Large intermediate notebooks and generated outputs are excluded from the portfolio branch when the maintained implementation and tests provide clearer evidence.
-- ICT Convergence and Industrial Safety competition folders were also identified locally, but their source files were cloud-only placeholders during review. They are not published until their contents can be materialized and checked.
+## 한국어 요약
 
-## 한국어 안내
-
-이 저장소는 **AI 기반 적응형 그리드 화재 대피 시스템 GRIDA**의 통합 포트폴리오입니다. 건물 도면을 이동 가능한 그리드와 공간 그래프로 변환하고, 현재 위험도와 단기 위험 예측을 반영하여 위험 가중 A* 경로를 계산하는 연구·개발 프로젝트입니다. `main`에는 전체 기술 흐름을 두고, ASK·한이음·KIYO에서 준비한 논문, 코드, 제품 설명서는 각 브랜치에 분리했습니다.
+이 브랜치는 ASK 2026에 준비한 GRIDA 논문 기록입니다. 건물 도면의 그리드 공간 모델링, 온도·연기·CO·불꽃 센서 융합, Gradient Boosting 기반 단기 위험 예측, 통신 장애 Fail-Safe, 위험 가중 A* 경로 탐색을 하나의 대피 안내 구조로 제안합니다.
 
 ## Rights and reuse
 
-This repository is provided for portfolio viewing. Competition materials may be coauthored or subject to organizer, publisher, or third-party rights. No permission to reproduce, modify, redistribute, or use the system for real emergency decisions is granted without authorization from the relevant rights holders.
+The paper is a coauthored work and may be subject to publisher or organizer rights. It is included for portfolio viewing only.
