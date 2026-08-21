@@ -1,0 +1,28 @@
+{
+  "drawing": "hotel.png",
+  "canvas_width": 3200,
+  "canvas_height": 2000,
+  "coordinate_space": "presentation_pixel",
+  "exits": [
+    {
+      "id": "STAIR_EXIT_01",
+      "label": "NORTH EXIT STAIR",
+      "exit_type": "stair",
+      "point": [
+        2700,
+        460
+      ],
+      "is_default": true
+    },
+    {
+      "id": "STAIR_EXIT_02",
+      "label": "SOUTH EXIT STAIR",
+      "exit_type": "stair",
+      "point": [
+        460,
+        1494
+      ],
+      "is_default": true
+    }
+  ]
+}

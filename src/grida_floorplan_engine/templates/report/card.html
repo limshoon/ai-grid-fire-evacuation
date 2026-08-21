@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ feature.title }} | GRIDA Report Card</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+    <script src="{{ url_for('static', filename='report.js') }}" defer></script>
+  </head>
+  <body class="report-page single-card-page">
+    <main class="report-shell">
+      <nav class="report-nav single-nav">
+        <a href="{{ url_for('report.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('report.cards') }}">All Cards</a>
+        <button type="button" class="capture-button" data-capture-target="card-{{ feature.id }}">Capture this card</button>
+      </nav>
+
+      <section class="single-capture-stage">
+        {% include "report/components/feature_card.html" %}
+      </section>
+    </main>
+  </body>
+</html>

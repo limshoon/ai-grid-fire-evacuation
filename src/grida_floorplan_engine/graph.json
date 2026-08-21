@@ -1,0 +1,116 @@
+{
+  "nodes": [
+    {
+      "id": "N0",
+      "x": 524,
+      "y": 146,
+      "type": "endpoint"
+    },
+    {
+      "id": "N1",
+      "x": 164,
+      "y": 156,
+      "type": "endpoint"
+    },
+    {
+      "id": "N2",
+      "x": 725,
+      "y": 165,
+      "type": "endpoint"
+    },
+    {
+      "id": "N3",
+      "x": 145,
+      "y": 325,
+      "type": "endpoint"
+    },
+    {
+      "id": "N4",
+      "x": 755,
+      "y": 325,
+      "type": "endpoint"
+    },
+    {
+      "id": "N5",
+      "x": 525,
+      "y": 454,
+      "type": "endpoint"
+    },
+    {
+      "id": "N6",
+      "x": 150,
+      "y": 460,
+      "type": "endpoint"
+    },
+    {
+      "id": "N7",
+      "x": 380,
+      "y": 460,
+      "type": "endpoint"
+    },
+    {
+      "id": "N8",
+      "x": 670,
+      "y": 460,
+      "type": "endpoint"
+    },
+    {
+      "id": "N9",
+      "x": 750,
+      "y": 460,
+      "type": "endpoint"
+    },
+    {
+      "id": "N10",
+      "x": 524,
+      "y": 185,
+      "type": "junction"
+    },
+    {
+      "id": "N11",
+      "x": 639,
+      "y": 259,
+      "type": "junction"
+    },
+    {
+      "id": "N12",
+      "x": 650,
+      "y": 259,
+      "type": "junction"
+    },
+    {
+      "id": "N13",
+      "x": 234,
+      "y": 299,
+      "type": "junction"
+    },
+    {
+      "id": "N14",
+      "x": 265,
+      "y": 299,
+      "type": "junction"
+    },
+    {
+      "id": "N15",
+      "x": 185,
+      "y": 324,
+      "type": "junction"
+    },
+    {
+      "id": "N16",
+      "x": 314,
+      "y": 324,
+      "type": "junction"
+    },
+    {
+      "id": "N17",
+      "x": 524,
+      "y": 334,
+      "type": "junction"
+    }
+  ],
+  "pixel_graph": {
+    "node_count": 1961,
+    "edge_count": 1968
+  }
+}
