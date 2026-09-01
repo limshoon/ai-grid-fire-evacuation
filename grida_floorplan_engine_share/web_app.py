@@ -1645,6 +1645,11 @@ def run_pathfinding():
             )
         cell_size = int(payload.get("cell_size", 8))
         cell_size = max(4, min(48, cell_size))
+        search_algorithm = str(
+            payload.get("search_algorithm", "bidirectional_astar")
+        ).strip().lower()
+        if search_algorithm not in {"astar", "bidirectional_astar"}:
+            raise ValueError("지원하지 않는 경로 탐색 알고리즘입니다.")
         blockage_radius = int(payload.get("blockage_radius", 1))
         blockage_radius = max(0, min(6, blockage_radius))
 
@@ -1880,6 +1885,7 @@ def run_pathfinding():
             exits,
             risk_map,
             risk_config,
+            algorithm=search_algorithm,
         )
         best_route, route_candidates = choose_best_route(
             risk_results,
@@ -1914,6 +1920,7 @@ def run_pathfinding():
             exits,
             risk_map,
             shortest_config,
+            algorithm=search_algorithm,
         )
         best_shortest, shortest_candidates = choose_best_route(
             shortest_results,
@@ -2068,6 +2075,20 @@ def run_pathfinding():
                 ),
                 "safety_score": round(best_shortest.safety_score, 3),
                 "safety_grade": best_shortest.safety_grade,
+                "search": {
+                    "algorithm": best_shortest.algorithm,
+                    "expanded_forward": best_shortest.expanded_forward,
+                    "expanded_backward": best_shortest.expanded_backward,
+                    "expanded_total": (
+                        best_shortest.expanded_forward
+                        + best_shortest.expanded_backward
+                    ),
+                    "meeting_point": (
+                        list(best_shortest.meeting_point)
+                        if best_shortest.meeting_point is not None
+                        else None
+                    ),
+                },
             }
 
         comparison = {
@@ -2084,6 +2105,19 @@ def run_pathfinding():
                 "danger_zone_proximity": round(best_route.danger_zone_proximity, 3),
                 "safety_score": round(best_route.safety_score, 3),
                 "safety_grade": best_route.safety_grade,
+                "search": {
+                    "algorithm": best_route.algorithm,
+                    "expanded_forward": best_route.expanded_forward,
+                    "expanded_backward": best_route.expanded_backward,
+                    "expanded_total": (
+                        best_route.expanded_forward + best_route.expanded_backward
+                    ),
+                    "meeting_point": (
+                        list(best_route.meeting_point)
+                        if best_route.meeting_point is not None
+                        else None
+                    ),
+                },
             },
             "shortest": shortest_summary,
         }
@@ -2095,12 +2129,17 @@ def run_pathfinding():
                 f"Average Risk: {best_shortest.average_risk:.3f}\n"
                 f"Max Risk: {best_shortest.max_risk:.3f}\n"
                 f"Safety Score: {best_shortest.safety_score:.3f}\n"
+                f"Expanded Cells: "
+                f"{best_shortest.expanded_forward + best_shortest.expanded_backward} "
+                f"(forward={best_shortest.expanded_forward}, "
+                f"backward={best_shortest.expanded_backward})\n"
             )
         else:
             shortest_console = "No shortest-path baseline was available.\n"
 
         route_console = (
             "[DEADCAT Route Result]\n"
+            f"Algorithm: {best_route.algorithm}\n"
             f"Selected Exit: {list(best_route.selected_exit)}\n"
             f"Total Cost: {best_route.total_cost:.3f}\n"
             f"Total Distance: {best_route.total_distance:.3f}\n"
@@ -2109,6 +2148,12 @@ def run_pathfinding():
             f"Danger Proximity: {best_route.danger_zone_proximity:.3f}\n"
             f"Safety Score: {best_route.safety_score:.3f}\n"
             f"Safety Grade: {best_route.safety_grade}\n"
+            f"Expanded Cells: "
+            f"{best_route.expanded_forward + best_route.expanded_backward} "
+            f"(forward={best_route.expanded_forward}, "
+            f"backward={best_route.expanded_backward})\n"
+            f"Meeting Point: "
+            f"{list(best_route.meeting_point) if best_route.meeting_point is not None else 'N/A'}\n"
             f"Dynamic Events: blocked={len(set(blocked_cells))}, "
             f"sensors={len(sensor_events)}\n"
             "[Shortest Path Baseline]\n"
@@ -2176,6 +2221,7 @@ def run_pathfinding():
                     "sample_id": sample_id,
                     "path_model_mm": risk_path_model_mm,
                     "fires_model_mm": fire_model_mm,
+                    "search_algorithm": search_algorithm,
                 },
                 sort_keys=True,
                 separators=(",", ":"),
@@ -2202,6 +2248,7 @@ def run_pathfinding():
             "route_sync_id": route_sync_id,
             "job_id": job_id,
             "sample_id": sample_id,
+            "search_algorithm": search_algorithm,
             "target_exit_id": selected_exit_id,
             "target_exit_name": selected_exit_name,
             "selected_exit": _point_payload(adapter, best_route.selected_exit, canvas_size),
@@ -2262,6 +2309,18 @@ def run_pathfinding():
             "danger_zone_proximity": round(best_route.danger_zone_proximity, 3),
             "safety_score": round(best_route.safety_score, 3),
             "safety_grade": best_route.safety_grade,
+            "search_metrics": {
+                "expanded_forward": best_route.expanded_forward,
+                "expanded_backward": best_route.expanded_backward,
+                "expanded_total": (
+                    best_route.expanded_forward + best_route.expanded_backward
+                ),
+                "meeting_point": (
+                    _point_payload(adapter, best_route.meeting_point, canvas_size)
+                    if best_route.meeting_point is not None
+                    else None
+                ),
+            },
             "message": message,
             "guidance_summary": route_info,
             "dynamic_reroute": {

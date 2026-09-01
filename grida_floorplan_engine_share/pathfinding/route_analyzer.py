@@ -25,6 +25,10 @@ class RouteMetrics:
     safety_score: float
     safety_grade: str
     message: str
+    algorithm: str
+    expanded_forward: int
+    expanded_backward: int
+    meeting_point: GridPoint | None
 
 
 def safety_grade(average_risk: float) -> str:
@@ -98,6 +102,10 @@ def analyze_path(
         safety_score=safety_score,
         safety_grade=safety_grade(average_risk),
         message=result.message,
+        algorithm=result.algorithm,
+        expanded_forward=result.expanded_forward,
+        expanded_backward=result.expanded_backward,
+        meeting_point=result.meeting_point,
     )
 
 
@@ -129,4 +137,11 @@ def route_metrics_to_dict(metrics: RouteMetrics) -> dict[str, object]:
         "safety_score": round(metrics.safety_score, 3),
         "safety_grade": metrics.safety_grade,
         "message": metrics.message,
+        "algorithm": metrics.algorithm,
+        "expanded_forward": metrics.expanded_forward,
+        "expanded_backward": metrics.expanded_backward,
+        "expanded_total": metrics.expanded_forward + metrics.expanded_backward,
+        "meeting_point": (
+            list(metrics.meeting_point) if metrics.meeting_point is not None else None
+        ),
     }

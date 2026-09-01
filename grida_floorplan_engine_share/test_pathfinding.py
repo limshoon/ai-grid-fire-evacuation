@@ -5,7 +5,12 @@ from __future__ import annotations
 import numpy as np
 
 from floorplan_engine import create_semantic_region_mask, create_walkable_mask
-from pathfinding.astar import AStarConfig, find_paths_to_exits
+from pathfinding.astar import (
+    AStarConfig,
+    find_bidirectional_path,
+    find_path,
+    find_paths_to_exits,
+)
 from pathfinding.grid_adapter import (
     CellType,
     build_grid_from_walkable_mask,
@@ -36,6 +41,82 @@ def test_astar_does_not_cross_wall() -> None:
     result = find_paths_to_exits(grid, (1, 1), [(10, 10)], risk)[0]
     assert result.path
     assert all(row != 5 or col == 8 for row, col in result.path)
+
+
+def test_bidirectional_astar_matches_single_astar_weighted_optimal_cost() -> None:
+    grid = _open_grid(18, 24)
+    grid[8, 2:21] = int(CellType.WALL)
+    grid[8, 17] = int(CellType.FREE)
+    risk = np.zeros_like(grid, dtype=np.float32)
+    risk[2:8, 9:15] = 55.0
+    config = AStarConfig(risk_block_threshold=95.0, use_risk_cost=True)
+
+    single = find_path(grid, (2, 2), (15, 21), risk, config)
+    bidirectional = find_bidirectional_path(
+        grid,
+        (2, 2),
+        (15, 21),
+        risk,
+        config,
+    )
+
+    assert single.path
+    assert bidirectional.path[0] == (2, 2)
+    assert bidirectional.path[-1] == (15, 21)
+    assert np.isclose(bidirectional.total_cost, single.total_cost)
+    assert bidirectional.algorithm == "bidirectional_astar"
+    assert bidirectional.expanded_forward > 0
+    assert bidirectional.expanded_backward > 0
+    assert bidirectional.meeting_point in bidirectional.path
+
+
+def test_bidirectional_astar_uses_original_directional_risk_cost() -> None:
+    grid = _open_grid(7, 11)
+    risk = np.zeros_like(grid, dtype=np.float32)
+    risk[3, 4:7] = 80.0
+    config = AStarConfig(risk_block_threshold=95.0, use_risk_cost=True)
+
+    single = find_path(grid, (3, 1), (3, 9), risk, config)
+    bidirectional = find_bidirectional_path(
+        grid,
+        (3, 1),
+        (3, 9),
+        risk,
+        config,
+    )
+
+    assert np.isclose(bidirectional.total_cost, single.total_cost)
+    assert all(point not in {(3, 4), (3, 5), (3, 6)} for point in bidirectional.path)
+
+
+def test_bidirectional_astar_reports_no_path_through_solid_wall() -> None:
+    grid = _open_grid(10, 12)
+    grid[5, :] = int(CellType.WALL)
+    risk = np.zeros_like(grid, dtype=np.float32)
+
+    result = find_bidirectional_path(grid, (2, 2), (8, 9), risk)
+
+    assert result.path == []
+    assert np.isinf(result.total_cost)
+    assert result.algorithm == "bidirectional_astar"
+
+
+def test_pathfinding_rejects_unknown_search_algorithm() -> None:
+    grid = _open_grid()
+    risk = np.zeros_like(grid, dtype=np.float32)
+
+    try:
+        find_paths_to_exits(
+            grid,
+            (1, 1),
+            [(10, 10)],
+            risk,
+            algorithm="unknown",
+        )
+    except ValueError as exc:
+        assert "Unsupported pathfinding algorithm" in str(exc)
+    else:
+        raise AssertionError("Unknown algorithms must be rejected.")
 
 
 def test_fire_risk_is_high_near_fire() -> None:

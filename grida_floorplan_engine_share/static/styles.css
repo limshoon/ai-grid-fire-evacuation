@@ -320,7 +320,8 @@ h3 {
 .controls input[type="number"],
 .controls input[type="text"],
 .editor-toolbar input[type="number"],
-.editor-toolbar input[type="range"] {
+.editor-toolbar input[type="range"],
+.editor-toolbar select {
   width: 100%;
   min-width: 0;
   height: 40px;
@@ -333,7 +334,8 @@ h3 {
 }
 
 .controls input:focus,
-.editor-toolbar input:focus {
+.editor-toolbar input:focus,
+.editor-toolbar select:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(52, 209, 123, 0.18);
 }

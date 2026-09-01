@@ -12,6 +12,7 @@
   const resetButton = planner.querySelector("[data-route-reset]");
   const rerouteButton = planner.querySelector("[data-route-reroute]");
   const cellSizeInput = planner.querySelector("[data-route-cell-size]");
+  const algorithmInput = planner.querySelector("[data-route-algorithm]");
   const sensorRiskInput = planner.querySelector("[data-route-sensor-risk]");
   const blockRadiusInput = planner.querySelector("[data-route-block-radius]");
   const fireRadiusInput = planner.querySelector("[data-route-fire-radius]");
@@ -50,6 +51,7 @@
     sensors: [],
     routePath: [],
     shortestPath: [],
+    meetingPoint: null,
     fireRadiusPx: 96,
   };
 
@@ -89,6 +91,9 @@
     const max = Number(cellSizeInput.max || 48);
     return Math.round(clampNumber(cellSizeInput.value, min, max, 8));
   };
+
+  const getSearchAlgorithm = () =>
+    algorithmInput?.value === "astar" ? "astar" : "bidirectional_astar";
 
   const getSensorRisk = () => {
     const min = Number(sensorRiskInput.min || 0);
@@ -255,6 +260,9 @@
     if (state.start) {
       drawMarker(state.start, "S", "#1e88ff", 10);
     }
+    if (state.meetingPoint) {
+      drawMarker(state.meetingPoint, "M", "#00b8d9", 10);
+    }
     state.exits.forEach((exit, index) => {
       drawMarker(exit, `E${index + 1}`, "#2ac308", 9);
     });
@@ -335,6 +343,7 @@
     state.sensors = [];
     state.routePath = [];
     state.shortestPath = [];
+    state.meetingPoint = null;
     summaryNode.textContent = "";
     setTool("start");
     render();
@@ -363,6 +372,10 @@
   };
 
   const syncRoutePointsFromPayload = (payload) => {
+    if (algorithmInput && ["astar", "bidirectional_astar"].includes(payload.search_algorithm)) {
+      algorithmInput.value = payload.search_algorithm;
+    }
+    state.meetingPoint = pointFromPayload(payload.search_metrics?.meeting_point);
     const snappedStart = pointFromPayload(payload.start);
     if (snappedStart) {
       state.start = snappedStart;
@@ -512,6 +525,7 @@
           canvas_width: state.width,
           canvas_height: state.height,
           include_default_exits: true,
+          search_algorithm: getSearchAlgorithm(),
           cell_size: getGridSize(),
           blockage_radius: getBlockRadius(),
           fire_radius_m: getFireRadius(),
@@ -538,7 +552,15 @@
       window.dispatchEvent(
         new CustomEvent("grida:route-updated", { detail: payload }),
       );
-      setStatus(isDynamicReroute ? "동적 재탐색 완료" : "경로 계산 완료");
+      const algorithmLabel =
+        payload.search_algorithm === "bidirectional_astar"
+          ? "양방향 A*"
+          : "단방향 A*";
+      setStatus(
+        isDynamicReroute
+          ? `${algorithmLabel} 동적 재탐색 완료`
+          : `${algorithmLabel} 경로 계산 완료`,
+      );
     } catch (error) {
       setStatus(friendlyRouteError(error.message), true);
     } finally {

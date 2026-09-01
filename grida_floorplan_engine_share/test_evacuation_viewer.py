@@ -223,6 +223,7 @@ def test_analysis_job_locks_3d_model_and_route_to_the_same_floorplan() -> None:
             "canvas_width": 1920,
             "canvas_height": 1080,
             "include_default_exits": True,
+            "search_algorithm": "bidirectional_astar",
             "cell_size": 8,
         },
     )
@@ -230,6 +231,14 @@ def test_analysis_job_locks_3d_model_and_route_to_the_same_floorplan() -> None:
     live_route = route_response.get_json()
     assert live_route["job_id"] == job_id
     assert live_route["sample_id"] == "hotel"
+    assert live_route["search_algorithm"] == "bidirectional_astar"
+    assert live_route["search_metrics"]["expanded_forward"] > 0
+    assert live_route["search_metrics"]["expanded_backward"] > 0
+    assert live_route["search_metrics"]["expanded_total"] == (
+        live_route["search_metrics"]["expanded_forward"]
+        + live_route["search_metrics"]["expanded_backward"]
+    )
+    assert live_route["search_metrics"]["meeting_point"]["grid"] in live_route["path"]
     assert live_route["route_sync"]["id"] == live_route["route_sync_id"]
     assert live_route["path_canvas_pixels"] == live_route["path_pixels"]
     assert len(live_route["path_model_mm"]) == len(live_route["path_pixels"])
@@ -258,6 +267,9 @@ def test_frontend_uses_one_job_route_for_2d_and_3d() -> None:
     assert "data-job-model-url=" in template
     assert "result.sample_id or 'sample_floorplan'" not in template
     assert "path_canvas_pixels" in planner
+    assert 'data-route-algorithm' in template
+    assert 'search_algorithm: getSearchAlgorithm()' in planner
+    assert 'drawMarker(state.meetingPoint, "M"' in planner
     assert "state.routePath" in planner
     assert 'modelUrl.searchParams.set("job_id", this.jobId)' in viewer
     assert "payload.sample_id !== this.linkedSampleId" in viewer

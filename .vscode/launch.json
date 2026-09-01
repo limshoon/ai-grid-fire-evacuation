@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "GRIDA: 개발 서버 + 브라우저",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}\\grida_floorplan_engine_share\\web_app.py",
+      "cwd": "${workspaceFolder}\\grida_floorplan_engine_share",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PORT": "5001"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Running on (https?://\\S+)",
+        "uriFormat": "%s"
+      }
+    }
+  ]
+}

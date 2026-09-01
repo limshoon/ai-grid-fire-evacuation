@@ -1,0 +1,10 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}\\grida_floorplan_engine_share\\.venv\\Scripts\\python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.cwd": "${workspaceFolder}\\grida_floorplan_engine_share",
+  "python.testing.pytestArgs": [
+    "."
+  ],
+  "terminal.integrated.cwd": "${workspaceFolder}"
+}
